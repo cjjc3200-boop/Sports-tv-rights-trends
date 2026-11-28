@@ -109,7 +109,10 @@ def main():
         total = sum(series.get(year, 0.0) for series in per_league.values())
         total_series.append((year, total))
 
-    observed = [(y, v) for y, v in total_series if y <= last_year]
+    # Only years with at least one active deal count as observed. Years inside
+    # the overall range but with no deal running would otherwise contribute a
+    # false 0.0 and drag the fitted trend down.
+    observed = [(y, v) for y, v in total_series if v > 0 and y <= last_year]
     fit = least_squares(observed)
 
     print("Sports TV Rights Trends")
@@ -136,10 +139,13 @@ def main():
         ys = [series[x] for x in xs]
         plt.plot(xs, ys, marker="o", markersize=3, label=league)
 
-    tot_years = [y for y, _ in total_series]
-    tot_values = [v for _, v in total_series]
-    plt.plot(tot_years, tot_values, color="#14110f", linewidth=2.2,
-             label="Total (all leagues)")
+    # Plot the total only where deals exist. Drawing it past the last deal end
+    # would show a false crash to zero in years with no deals on the books yet;
+    # the dashed trend carries the projection instead.
+    obs_years = [y for y, _ in observed]
+    obs_values = [v for _, v in observed]
+    plt.plot(obs_years, obs_values, color="#14110f", linewidth=2.2,
+             label="Total (all leagues, observed)")
 
     if fit:
         slope, intercept = fit
@@ -152,6 +158,7 @@ def main():
     plt.title("Sports TV Rights -- Annual Value by League, Projected to %d" % PROJECT_TO)
     plt.xlabel("Year")
     plt.ylabel("Annual value (billions USD)")
+    plt.xlim(first_year - 1, PROJECT_TO + 1)
     plt.legend(fontsize=8)
     plt.grid(alpha=0.3)
     plt.tight_layout()
