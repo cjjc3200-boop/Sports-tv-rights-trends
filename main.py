@@ -3,7 +3,7 @@
 
 Each deal's total value is spread evenly across the years it covers to get
 an annual value; annual values are summed per year across leagues; a linear
-trend is fitted to the yearly totals and projected to 2040.
+trend is fitted to the yearly totals and extended to 2040.
 
 Usage:
     pip install matplotlib
@@ -57,7 +57,7 @@ def load_deals(path):
 
 
 def annual_by_league(deals):
-    """Return {league: {year: annual_billions}} and the year range."""
+    """Return {league: {year: annual_billions}} and the set of years."""
     per_league = {}
     years = set()
     for deal in deals:
@@ -121,13 +121,14 @@ def main():
     print("Observed years: %d-%d" % (first_year, last_year))
     if fit:
         slope, intercept = fit
-        print("Total trend: %+.3f billion per year" % slope)
+        print("Observed trend: %+.3f billion per year" % slope)
     print("\nAnnual total at the last observed year (%d): %.2fB" % (last_year, observed[-1][1]))
 
     try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from matplotlib.ticker import MaxNLocator
     except ImportError:
         print("\nmatplotlib not installed -- skipping chart.")
         print("Install it with: pip install matplotlib")
@@ -140,18 +141,22 @@ def main():
         plt.plot(xs, ys, marker="o", markersize=3, label=league)
 
     # Plot the total only where deals exist. Drawing it past the last deal end
-    # would show a false crash to zero in years with no deals on the books yet;
-    # the dashed trend carries the projection instead.
-    obs_years = [y for y, _ in observed]
-    obs_values = [v for _, v in observed]
-    plt.plot(obs_years, obs_values, color="#14110f", linewidth=2.2,
-             label="Total (all leagues, observed)")
+    # would show a false crash to zero in years with no deals on the books yet.
+    observations = [(y, v) for y, v in observed]
+    plt.plot([p[0] for p in observations], [p[1] for p in observations],
+             color="#14110f", linewidth=2.2, label="Total (all leagues, observed)")
 
+    # Extend the observed trend from the LAST observed point, not from the
+    # fitted intercept. The yearly total jumps as deals start and end, so a
+    # raw fitted line can float far from where the data actually ends and the
+    # projection would look detached. Anchoring keeps the two lines joined.
     if fit:
-        slope, intercept = fit
+        slope = fit[0]
+        anchor_year, anchor_value = observations[-1]
         proj_years = list(range(last_year + 1, PROJECT_TO + 1))
-        proj_values = [slope * y + intercept for y in proj_years]
-        plt.plot(proj_years, proj_values, "--", color="#c1440e", linewidth=2,
+        proj_values = [anchor_value + slope * (y - anchor_year) for y in proj_years]
+        plt.plot([anchor_year] + proj_years, [anchor_value] + proj_values, "--",
+                 color="#c1440e", linewidth=2,
                  label="Projected total trend")
 
     plt.axvline(last_year, color="#999", linestyle=":", linewidth=1)
@@ -159,6 +164,7 @@ def main():
     plt.xlabel("Year")
     plt.ylabel("Annual value (billions USD)")
     plt.xlim(first_year - 1, PROJECT_TO + 1)
+    plt.gca().xaxis.set_major_locator(MaxNLocator(integer=True))
     plt.legend(fontsize=8)
     plt.grid(alpha=0.3)
     plt.tight_layout()
