@@ -10,7 +10,7 @@ A TV deal is a lump sum paid over a span of years. To get an **annual value**, t
 annual_value = total_value_billions / (end_year - start_year + 1)
 ```
 
-A deal running 2023–2030 (8 years) worth $8B contributes **$1B per year**. Those annual values stack — if three leagues overlap in a year, that year's total is their sum. The script plots each league's annual value as a line, plus a dashed line for the total, and fits a straight trend through the yearly totals to project to 2040.
+A deal running 2023–2030 (8 years) worth $8B contributes **$1B per year**. Those annual values stack — if three leagues overlap in a year, that year's total is their sum. The script plots each league's annual value as a line, plus a solid line for the observed total across the years deals are actually running. It fits a straight trend through those yearly totals and draws it as a **dashed** line projected to 2040. The solid total line stops at the last year a deal is on the books, so the chart never shows a false drop to zero in years with no deal signed yet.
 
 > **Headline totals can differ from annual values.** A "$10B deal" is usually the *whole* contract, not per year. Comparing a total to an annual figure is apples to oranges — this script always converts to annual so leagues are comparable.
 
