@@ -6,9 +6,11 @@ Charts sports-league TV deal values by year and extends the observed total to **
 
 ## What it shows
 
-The chart makes the *shape* of the rights market visible. Annual value climbs steeply as the NFL and NBA deals phase in, peaks around **$18.5B a year in 2024–2028**, then steps down as older deals expire before the next cycle is signed. The right-hand drop is not a collapse in the market — it is the gap between signed deals, where no contract is on the books yet.
+The chart makes the *shape* of the rights market visible. Annual value climbs steeply as the NFL and NBA deals phase in, peaks at about **$19.3B a year in 2025–2027**, then steps down as older deals expire before the next cycle is signed. The right-hand drop is not a collapse in the market — it is the gap between signed deals, where no contract is on the books yet.
 
-Current annual values in the dataset: **NFL $10B**, **NBA $6.3B**, **MLB $1.7B**, **NHL $0.6B**.
+Current annual values in the dataset: **NFL $10B**, **NBA $6.9B**, **MLB $1.7B**, **NHL $0.6B**.
+
+Deals are recorded by the calendar year each contract's first and last seasons start, so an 11-year deal covers 11 years in the data (for example, NBA 2025–26 through 2035–36 is stored as 2025–2035).
 
 ## How deals are spread across their years
 
